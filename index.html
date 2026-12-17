@@ -2010,6 +2010,27 @@
           </div>
         </div>
 
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-white">Centralized Cloud Sync (PC + Mobile)</span>
+              <span id="cloudSyncStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Local Only</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="cloudSyncSaveBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Connect &amp; Sync</button>
+              <button id="cloudSyncPullBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Sync Now</button>
+              <button id="cloudSyncClearBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">Disconnect</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+            <input id="cloudSyncUrlInput" type="url" autocomplete="off" placeholder="Firebase RTDB URL (https://...-rtdb.firebaseio.com)" class="md:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            <input id="cloudSyncTokenInput" type="password" autocomplete="off" placeholder="Auth Secret (optional)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Paste your free Firebase Realtime Database URL to share users, login history, cash &amp; trades across all devices (or paste it into <code class="text-slate-200">DEFAULT_CLOUD_SYNC_URL</code> in <code class="text-slate-200">index.html</code> so every device connects automatically).
+          </p>
+        </div>
+
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
             <div class="text-slate-400">Total Users</div>
@@ -3659,11 +3680,156 @@
       return defaultState();
     }
 
+    // Centralized Cloud Sync (Firebase Realtime Database REST API)
+    // To auto-connect all PC & Mobile browsers without manual setup, paste your Firebase RTDB URL below:
+    const DEFAULT_CLOUD_SYNC_URL = 'https://india-paper-trader-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const CLOUD_URL_KEY = 'ipt_cloud_sync_url';
+    const CLOUD_TOKEN_KEY = 'ipt_cloud_sync_token';
+    let _cloudPushTimer = null;
+    let _cloudLastRemoteTs = 0;
+
+    function getCloudSyncConfig() {
+      let url = DEFAULT_CLOUD_SYNC_URL;
+      let token = '';
+      try {
+        const storedUrl = localStorage.getItem(CLOUD_URL_KEY);
+        if (storedUrl !== null && storedUrl !== '') url = storedUrl;
+        token = localStorage.getItem(CLOUD_TOKEN_KEY) || '';
+      } catch (e) {}
+      url = String(url || '').trim().replace(/\/+$/, '');
+      return { url, token: String(token || '').trim() };
+    }
+
+    function cloudEndpoint() {
+      const { url, token } = getCloudSyncConfig();
+      if (!url || !/^https?:\/\//i.test(url)) return '';
+      const base = url.endsWith('.json') ? url : `${url}/ipt_shared_state.json`;
+      return token ? `${base}${base.includes('?') ? '&' : '?'}auth=${encodeURIComponent(token)}` : base;
+    }
+
+    function setCloudStatusBadge(label, tone = 'neutral') {
+      const el = document.getElementById('cloudSyncStatusBadge');
+      if (!el) return;
+      el.textContent = label;
+      el.className = 'px-2 py-0.5 rounded text-[10px] font-semibold border ' + (
+        tone === 'ok' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' :
+        tone === 'err' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' :
+        tone === 'busy' ? 'bg-sky-500/15 text-sky-300 border-sky-500/30' :
+        'bg-slate-800 text-slate-300 border-slate-700'
+      );
+    }
+
+    function mergeRemoteUsers(remote) {
+      if (!remote || typeof remote !== 'object') return false;
+      let changed = false;
+      if (Array.isArray(remote.users) && remote.users.length) {
+        const localByKey = new Map();
+        (state.users || []).forEach(u => localByKey.set(String(u.userName || '').toUpperCase(), u));
+        remote.users.forEach(ru => {
+          const key = String(ru.userName || '').toUpperCase();
+          if (!key) return;
+          const lu = localByKey.get(key);
+          if (!lu) {
+            state.users.push(ru);
+            changed = true;
+          } else {
+            const rCount = ru.loginCount || 0;
+            const lCount = lu.loginCount || 0;
+            const rHist = Array.isArray(ru.loginHistory) ? ru.loginHistory : [];
+            const lHist = Array.isArray(lu.loginHistory) ? lu.loginHistory : [];
+            const seen = new Set(lHist.map(h => `${h.time}|${h.status}`));
+            rHist.forEach(h => {
+              const k = `${h.time}|${h.status}`;
+              if (!seen.has(k)) { lHist.push(h); seen.add(k); changed = true; }
+            });
+            lu.loginHistory = lHist.sort((a, b) => String(b.time || '').localeCompare(String(a.time || ''))).slice(0, 30);
+            if (rCount > lCount) { lu.loginCount = rCount; changed = true; }
+            if (ru.lastLoginAt && (!lu.lastLoginAt || ru.lastLoginAt > lu.lastLoginAt)) { lu.lastLoginAt = ru.lastLoginAt; changed = true; }
+            if (ru.password && ru.password !== lu.password && (remote.updatedAt || 0) > _cloudLastRemoteTs) { lu.password = ru.password; changed = true; }
+            if (ru.pin && ru.pin !== lu.pin && (remote.updatedAt || 0) > _cloudLastRemoteTs) { lu.pin = ru.pin; changed = true; }
+            if (typeof ru.disabled === 'boolean' && ru.disabled !== lu.disabled && (remote.updatedAt || 0) > _cloudLastRemoteTs) { lu.disabled = ru.disabled; changed = true; }
+          }
+        });
+      }
+      if (remote.userStates && typeof remote.userStates === 'object') {
+        state.userStates = state.userStates || {};
+        Object.entries(remote.userStates).forEach(([k, v]) => {
+          if (!v || typeof v !== 'object') return;
+          if (!state.userStates[k] || (remote.updatedAt || 0) > _cloudLastRemoteTs) {
+            state.userStates[k] = v;
+            changed = true;
+          }
+        });
+      }
+      if (remote.updatedAt) _cloudLastRemoteTs = Math.max(_cloudLastRemoteTs, remote.updatedAt);
+      return changed;
+    }
+
+    async function cloudPullState(showFeedback = false) {
+      const ep = cloudEndpoint();
+      if (!ep) { setCloudStatusBadge('Local Only', 'neutral'); return false; }
+      setCloudStatusBadge('Syncing...', 'busy');
+      try {
+        const res = await fetch(ep, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const changed = mergeRemoteUsers(data);
+        if (changed) {
+          try {
+            const toSave = { ...state, isLoggedIn: false };
+            localStorage.setItem('india_paper_trader_v1', JSON.stringify(toSave));
+          } catch (e) {}
+          if (typeof renderAdminUsers === 'function') renderAdminUsers();
+          if (typeof renderAll === 'function') renderAll();
+        }
+        setCloudStatusBadge(`Synced · ${typeof currentIstTimeStr === 'function' ? currentIstTimeStr() : 'Live'}`, 'ok');
+        if (showFeedback && typeof showToast === 'function') showToast('Cloud users & data synced');
+        return true;
+      } catch (e) {
+        setCloudStatusBadge('Sync Error', 'err');
+        if (showFeedback && typeof showToast === 'function') showToast('Cloud sync failed — check URL/rules');
+        return false;
+      }
+    }
+
+    async function cloudPushState(showFeedback = false) {
+      const ep = cloudEndpoint();
+      if (!ep) return false;
+      try {
+        const payload = {
+          updatedAt: Date.now(),
+          users: state.users || [],
+          userStates: state.userStates || {}
+        };
+        const res = await fetch(ep, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        _cloudLastRemoteTs = payload.updatedAt;
+        setCloudStatusBadge(`Synced · ${typeof currentIstTimeStr === 'function' ? currentIstTimeStr() : 'Live'}`, 'ok');
+        if (showFeedback && typeof showToast === 'function') showToast('Saved to cloud for all devices');
+        return true;
+      } catch (e) {
+        setCloudStatusBadge('Sync Error', 'err');
+        if (showFeedback && typeof showToast === 'function') showToast('Cloud push failed — check URL/rules');
+        return false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!cloudEndpoint()) return;
+      clearTimeout(_cloudPushTimer);
+      _cloudPushTimer = setTimeout(() => { cloudPushState(false); }, 600);
+    }
+
     function saveState() {
       try {
         snapshotCurrentUserTradingState();
         const toSave = { ...state, isLoggedIn: false };
         localStorage.setItem('india_paper_trader_v1', JSON.stringify(toSave));
+        scheduleCloudPush();
       } catch (e) {}
     }
 
@@ -7195,6 +7361,46 @@
     }, 1000);
 
     // Periodic live index fetch attempt (also fetches last closing price when market is closed)
+    // Init Cloud Sync UI & periodic cross-device pull
+    (function initCloudSyncUi() {
+      const cfg = getCloudSyncConfig();
+      const urlInp = document.getElementById('cloudSyncUrlInput');
+      const tokInp = document.getElementById('cloudSyncTokenInput');
+      if (urlInp) urlInp.value = cfg.url;
+      if (tokInp) tokInp.value = cfg.token;
+      document.getElementById('cloudSyncSaveBtn')?.addEventListener('click', async () => {
+        const u = (urlInp?.value || '').trim().replace(/\/+$/, '');
+        const t = (tokInp?.value || '').trim();
+        if (!/^https?:\/\//i.test(u)) {
+          showToast('Enter a valid https:// Firebase RTDB URL');
+          return;
+        }
+        try {
+          localStorage.setItem(CLOUD_URL_KEY, u);
+          localStorage.setItem(CLOUD_TOKEN_KEY, t);
+        } catch (e) {}
+        await cloudPullState(false);
+        await cloudPushState(true);
+      });
+      document.getElementById('cloudSyncPullBtn')?.addEventListener('click', async () => {
+        await cloudPullState(true);
+      });
+      document.getElementById('cloudSyncClearBtn')?.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(CLOUD_URL_KEY);
+          localStorage.removeItem(CLOUD_TOKEN_KEY);
+        } catch (e) {}
+        if (urlInp) urlInp.value = DEFAULT_CLOUD_SYNC_URL;
+        if (tokInp) tokInp.value = '';
+        setCloudStatusBadge(DEFAULT_CLOUD_SYNC_URL ? 'Connected (Default)' : 'Local Only', DEFAULT_CLOUD_SYNC_URL ? 'ok' : 'neutral');
+        showToast('Cloud sync disconnected on this device');
+      });
+      if (cloudEndpoint()) {
+        cloudPullState(false);
+        setInterval(() => cloudPullState(false), 20000);
+      }
+    })();
+
     syncLiveExpiries(true);
     fetchLiveIndicesBatch();
     setInterval(fetchLiveIndicesBatch, 30000);
