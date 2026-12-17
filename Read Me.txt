@@ -1,0 +1,36 @@
+INDIA PAPER TRADER — MULTI-DEVICE SETUP GUIDE
+=============================================
+1. WEBSITE (GitHub Pages)
+-------------------------------------------
+Live URL: https://rmuralidharan1974.github.io/indian-paper-trader/
+
+2. ANDROID MOBILE
+-----------------
+Option A — Install as App (Recommended, instant & auto-updates):
+  1. Open Chrome on Android and visit:
+     https://rmuralidharan1974.github.io/indian-paper-trader/
+  2. Tap the three-dot menu (top right) -> "Install app" or "Add to Home screen".
+  3. Confirm "Install". The PaperTrader icon appears on your Home screen and opens
+     full-screen like a native app.
+
+Option B — Standalone APK file (if you want a downloadable .apk):
+  1. Visit https://www.pwabuilder.com/ on a computer.
+  2. Enter: https://rmuralidharan1974.github.io/indian-paper-trader/
+  3. Click "Package for stores" -> Android -> Generate & download the APK/AAB.
+
+3. WINDOWS (PC / Laptop)
+------------------------
+Option A — Using the included setup script:
+  1. Run "windows/Install-India-Paper-Trader.bat".
+  2. It creates an "India Paper Trader" shortcut on your Desktop and launches it in
+     standalone app mode (Edge or Chrome).
+  3. To remove the shortcut later, run "windows/Uninstall-India-Paper-Trader.bat".
+
+Option B — Built-in Edge / Chrome App Install (Start Menu + Taskbar):
+  1. Open https://rmuralidharan1974.github.io/indian-paper-trader/ in Edge or Chrome.
+  2. Click the Install icon on the right side of the address bar (or menu -> Apps ->
+     Install India Paper Trader).
+
+Option C — Standalone Windows Package (.msix):
+  Use https://www.pwabuilder.com/ -> Windows to generate an MSIX installer from the same URL.
+
