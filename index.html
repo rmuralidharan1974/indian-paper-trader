@@ -687,11 +687,17 @@
             </div>
             <label for="discFutExpiry" class="text-xs text-slate-400 ml-1">Expiry:</label>
             <select id="discFutExpiry" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
-              <option value="29DEC26" selected>29 Dec 2026 (Near)</option>
-              <option value="31DEC26">31 Dec 2026 (BSE)</option>
-              <option value="28JAN27">28 Jan 2027 (Next)</option>
-              <option value="25FEB27">25 Feb 2027 (Far)</option>
-              <option value="25MAR27">25 Mar 2027</option>
+              <option value="29DEC26" selected>29 Dec 2026 (NSE/CDS/Crypto Near)</option>
+              <option value="31DEC26">31 Dec 2026 (BSE Near)</option>
+              <option value="19JAN27">19 Jan 2027 (MCX Crude)</option>
+              <option value="25JAN27">25 Jan 2027 (NSE Next*)</option>
+              <option value="27JAN27">27 Jan 2027 (MCX NatGas)</option>
+              <option value="28JAN27">28 Jan 2027 (BSE Next)</option>
+              <option value="05FEB27">05 Feb 2027 (MCX Gold)</option>
+              <option value="23FEB27">23 Feb 2027 (NSE Far)</option>
+              <option value="25FEB27">25 Feb 2027 (BSE Far)</option>
+              <option value="05MAR27">05 Mar 2027 (MCX Silver)</option>
+              <option value="25MAR27">25 Mar 2027 (Qtr Far)</option>
             </select>
           </div>
         </div>
@@ -937,7 +943,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-semibold text-white">Option Chain</h2>
-            <div id="discOcMeta" class="text-xs text-slate-400">NFO · NIFTY · Expiry 08DEC26 · Lot Size 65 · Spot ₹25,935.35 · Click B or S to load into Trade</div>
+            <div id="discOcMeta" class="text-xs text-slate-400">NFO · NIFTY · Expiry 22DEC26 · Lot Size 65 · Spot ₹25,935.35 · Click B or S to load into Trade</div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex flex-wrap rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs gap-0.5">
@@ -993,17 +999,21 @@
             </div>
             <label for="discOcExpiry" class="text-xs text-slate-400 ml-1">Expiry:</label>
             <select id="discOcExpiry" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
-              <option value="08DEC26" selected>08 Dec 2026</option>
-              <option value="10DEC26">10 Dec 2026</option>
-              <option value="15DEC26">15 Dec 2026</option>
-              <option value="17DEC26">17 Dec 2026</option>
-              <option value="22DEC26">22 Dec 2026</option>
-              <option value="24DEC26">24 Dec 2026</option>
-              <option value="29DEC26">29 Dec 2026 (Monthly)</option>
-              <option value="31DEC26">31 Dec 2026</option>
-              <option value="05JAN27">05 Jan 2027</option>
-              <option value="28JAN27">28 Jan 2027 (Monthly)</option>
-              <option value="25FEB27">25 Feb 2027 (Monthly)</option>
+              <option value="17DEC26">17 Dec 2026 (BSE Today)</option>
+              <option value="22DEC26" selected>22 Dec 2026 (NIFTY Weekly)</option>
+              <option value="24DEC26">24 Dec 2026 (BSE Weekly)</option>
+              <option value="29DEC26">29 Dec 2026 (NSE/CDS/Crypto)</option>
+              <option value="31DEC26">31 Dec 2026 (BSE Monthly)</option>
+              <option value="05JAN27">05 Jan 2027 (NIFTY Weekly)</option>
+              <option value="12JAN27">12 Jan 2027 (NIFTY Weekly)</option>
+              <option value="19JAN27">19 Jan 2027 (MCX Crude)</option>
+              <option value="25JAN27">25 Jan 2027 (NSE Monthly*)</option>
+              <option value="27JAN27">27 Jan 2027 (MCX NatGas)</option>
+              <option value="28JAN27">28 Jan 2027 (BSE Monthly)</option>
+              <option value="05FEB27">05 Feb 2027 (MCX Gold)</option>
+              <option value="23FEB27">23 Feb 2027 (NSE Monthly)</option>
+              <option value="25FEB27">25 Feb 2027 (BSE Monthly)</option>
+              <option value="05MAR27">05 Mar 2027 (MCX Silver)</option>
             </select>
             <label for="discOcCount" class="text-xs text-slate-400 ml-1">Strikes:</label>
             <select id="discOcCount" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
@@ -1520,12 +1530,13 @@
             <div>
               <label class="block text-slate-400 mb-1" for="stratExpiry">Expiry</label>
               <select id="stratExpiry" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
-                <option value="17DEC26">17 Dec 2026</option>
-                <option value="22DEC26" selected>22 Dec 2026</option>
-                <option value="24DEC26">24 Dec 2026</option>
-                <option value="29DEC26">29 Dec 2026</option>
-                <option value="31DEC26">31 Dec 2026</option>
-                <option value="28JAN27">28 Jan 2027</option>
+                <option value="17DEC26">17 Dec 2026 (BSE Today)</option>
+                <option value="22DEC26" selected>22 Dec 2026 (NIFTY)</option>
+                <option value="24DEC26">24 Dec 2026 (BSE)</option>
+                <option value="29DEC26">29 Dec 2026 (NSE Monthly)</option>
+                <option value="31DEC26">31 Dec 2026 (BSE Monthly)</option>
+                <option value="25JAN27">25 Jan 2027 (NSE Monthly*)</option>
+                <option value="28JAN27">28 Jan 2027 (BSE Monthly)</option>
               </select>
             </div>
             <div>
@@ -1818,7 +1829,7 @@
 
           <div class="border border-slate-800 rounded-xl p-4 bg-slate-950/80 space-y-2 text-xs tabular-nums">
             <div class="text-slate-400 font-semibold uppercase tracking-wider mb-1">Order Ticket</div>
-            <div class="flex justify-between"><span class="text-slate-400">Contract</span><span id="tktContract" class="font-semibold text-white">NFO · NIFTY 08DEC26 25950 CE</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Contract</span><span id="tktContract" class="font-semibold text-white">NFO · NIFTY 22DEC26 25650 CE</span></div>
             <div class="flex justify-between"><span class="text-slate-400">Action</span><span id="tktAction" class="font-semibold text-emerald-300">BUY · 325 qty (5 lots) · Intraday · LIMIT</span></div>
             <div class="flex justify-between"><span class="text-slate-400">Entry / SL / Target</span><span id="tktPrices" class="font-semibold text-white">₹120.00 / ₹90.00 / ₹180.00</span></div>
             <div class="flex justify-between"><span class="text-slate-400">Reward : Risk</span><span id="tktRR" class="font-semibold text-white">2.00 : 1</span></div>
@@ -2678,35 +2689,167 @@
       }
     };
 
-    const EXPIRY_DAYS_MAP = {
-      '08DEC26': 1, '10DEC26': 3, '15DEC26': 8, '17DEC26': 10,
-      '22DEC26': 15, '24DEC26': 17, '29DEC26': 22, '31DEC26': 24,
-      '05JAN27': 29, '28JAN27': 52, '25FEB27': 80, '25MAR27': 108
-    };
+    const EXPIRY_MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const EXPIRY_MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const EXPIRY_HOLIDAYS = new Set(['26JAN27', '26MAR27', '14APR27', '15AUG27', '02OCT27', '25DEC26', '25DEC27']);
 
-    const FUTURES_EXPIRIES = ['29DEC26', '28JAN27', '25FEB27', '25MAR27'];
+    function getTodayIstDate() {
+      const now = new Date();
+      const ist = new Date(now.getTime() + (330 + now.getTimezoneOffset()) * 60000);
+      return new Date(ist.getFullYear(), ist.getMonth(), ist.getDate());
+    }
 
-    const OPTION_EXPIRY_LIST = [
-      { val: '08DEC26', label: '08 Dec 2026' },
-      { val: '10DEC26', label: '10 Dec 2026' },
-      { val: '15DEC26', label: '15 Dec 2026' },
-      { val: '17DEC26', label: '17 Dec 2026' },
-      { val: '22DEC26', label: '22 Dec 2026' },
-      { val: '24DEC26', label: '24 Dec 2026' },
-      { val: '29DEC26', label: '29 Dec 2026 (Monthly)' },
-      { val: '31DEC26', label: '31 Dec 2026' },
-      { val: '05JAN27', label: '05 Jan 2027' },
-      { val: '28JAN27', label: '28 Jan 2027 (Monthly)' },
-      { val: '25FEB27', label: '25 Feb 2027 (Monthly)' }
+    function fmtExpiryCode(d) {
+      return String(d.getDate()).padStart(2, '0') + EXPIRY_MONTHS[d.getMonth()] + String(d.getFullYear()).slice(-2);
+    }
+
+    function fmtExpiryLabel(d, tag = '') {
+      const base = `${String(d.getDate()).padStart(2, '0')} ${EXPIRY_MONTH_LABELS[d.getMonth()]} ${d.getFullYear()}`;
+      return tag ? `${base} (${tag})` : base;
+    }
+
+    function parseExpiryCode(code) {
+      const m = /^(\d{2})([A-Z]{3})(\d{2})$/.exec(String(code || '').toUpperCase());
+      if (!m) return null;
+      const mon = EXPIRY_MONTHS.indexOf(m[2]);
+      if (mon < 0) return null;
+      return new Date(2000 + Number(m[3]), mon, Number(m[1]));
+    }
+
+    function adjustForHoliday(d) {
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      while (x.getDay() === 0 || x.getDay() === 6 || EXPIRY_HOLIDAYS.has(fmtExpiryCode(x))) {
+        x.setDate(x.getDate() - 1);
+      }
+      return x;
+    }
+
+    function getLastWeekdayOfMonth(year, month, targetWeekday) {
+      const d = new Date(year, month + 1, 0);
+      while (d.getDay() !== targetWeekday) d.setDate(d.getDate() - 1);
+      return adjustForHoliday(d);
+    }
+
+    function daysUntilExpiry(code) {
+      const exp = parseExpiryCode(code);
+      if (!exp) return 7;
+      const today = getTodayIstDate();
+      return Math.round((exp - today) / 86400000);
+    }
+
+    function isExpiryActive(code) {
+      const exp = parseExpiryCode(code);
+      if (!exp) return false;
+      return exp >= getTodayIstDate();
+    }
+
+    const EXPIRY_DAYS_MAP = {};
+    const FUTURES_EXPIRIES = [];
+    const OPTION_EXPIRY_LIST = [];
+    const FUTURES_EXPIRY_LIST = [];
+    let lastExpirySyncDate = '';
+
+    const SEED_OPTION_EXPIRIES = [
+      { val: '17DEC26', tag: 'BSE Weekly' },
+      { val: '22DEC26', tag: 'NIFTY Weekly' },
+      { val: '24DEC26', tag: 'BSE Weekly' },
+      { val: '29DEC26', tag: 'NSE/CDS/Crypto' },
+      { val: '31DEC26', tag: 'BSE Monthly' },
+      { val: '05JAN27', tag: 'NIFTY Weekly' },
+      { val: '12JAN27', tag: 'NIFTY Weekly' },
+      { val: '19JAN27', tag: 'MCX Crude' },
+      { val: '25JAN27', tag: 'NSE Monthly*' },
+      { val: '27JAN27', tag: 'MCX NatGas' },
+      { val: '28JAN27', tag: 'BSE Monthly' },
+      { val: '05FEB27', tag: 'MCX Gold' },
+      { val: '23FEB27', tag: 'NSE Monthly' },
+      { val: '25FEB27', tag: 'BSE Monthly' },
+      { val: '05MAR27', tag: 'MCX Silver' }
     ];
 
-    const FUTURES_EXPIRY_LIST = [
-      { val: '29DEC26', label: '29 Dec 2026 (Near)' },
-      { val: '31DEC26', label: '31 Dec 2026 (BSE)' },
-      { val: '28JAN27', label: '28 Jan 2027 (Next)' },
-      { val: '25FEB27', label: '25 Feb 2027 (Far)' },
-      { val: '25MAR27', label: '25 Mar 2027' }
+    const SEED_FUTURES_EXPIRIES = [
+      { val: '29DEC26', tag: 'NSE/CDS/Crypto Near' },
+      { val: '31DEC26', tag: 'BSE Near' },
+      { val: '19JAN27', tag: 'MCX Crude' },
+      { val: '25JAN27', tag: 'NSE Next*' },
+      { val: '27JAN27', tag: 'MCX NatGas' },
+      { val: '28JAN27', tag: 'BSE Next' },
+      { val: '05FEB27', tag: 'MCX Gold' },
+      { val: '23FEB27', tag: 'NSE Far' },
+      { val: '25FEB27', tag: 'BSE Far' },
+      { val: '05MAR27', tag: 'MCX Silver' },
+      { val: '25MAR27', tag: 'Qtr Far' }
     ];
+
+    function buildLiveExpiryData() {
+      const today = getTodayIstDate();
+      const todayKey = fmtExpiryCode(today);
+      lastExpirySyncDate = todayKey;
+
+      Object.keys(EXPIRY_DAYS_MAP).forEach(k => delete EXPIRY_DAYS_MAP[k]);
+      const optMap = new Map();
+      const futMap = new Map();
+
+      const addOpt = (d, tag) => {
+        if (!d || d < today) return;
+        const code = fmtExpiryCode(d);
+        const days = Math.round((d - today) / 86400000);
+        const dispTag = days === 0 ? `${tag ? tag + ' · ' : ''}Today` : tag;
+        if (!optMap.has(code)) optMap.set(code, { val: code, date: d, label: fmtExpiryLabel(d, dispTag) });
+        EXPIRY_DAYS_MAP[code] = Math.max(1, days);
+      };
+      const addFut = (d, tag) => {
+        if (!d || d < today) return;
+        const code = fmtExpiryCode(d);
+        const days = Math.round((d - today) / 86400000);
+        const dispTag = days === 0 ? `${tag ? tag + ' · ' : ''}Today` : tag;
+        if (!futMap.has(code)) futMap.set(code, { val: code, date: d, label: fmtExpiryLabel(d, dispTag) });
+        EXPIRY_DAYS_MAP[code] = Math.max(1, days);
+      };
+
+      // 1. Keep only active (non-expired) seed dates
+      SEED_OPTION_EXPIRIES.forEach(s => { if (isExpiryActive(s.val)) addOpt(parseExpiryCode(s.val), s.tag); });
+      SEED_FUTURES_EXPIRIES.forEach(s => { if (isExpiryActive(s.val)) addFut(parseExpiryCode(s.val), s.tag); });
+
+      // 2. Auto-generate upcoming NSE Tuesdays & BSE Thursdays for the next 60 days
+      for (let i = 0; i <= 60; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+        if (d.getDay() === 2) {
+          const adj = adjustForHoliday(d);
+          if (adj >= today) addOpt(adj, 'NIFTY Weekly');
+        } else if (d.getDay() === 4) {
+          const adj = adjustForHoliday(d);
+          if (adj >= today) addOpt(adj, 'BSE Weekly');
+        }
+      }
+
+      // 3. Auto-generate next 3 monthly expiries for NSE (last Tue) & BSE (last Thu)
+      for (let m = 0; m < 4; m++) {
+        const yr = today.getFullYear() + Math.floor((today.getMonth() + m) / 12);
+        const mo = (today.getMonth() + m) % 12;
+        const nseM = getLastWeekdayOfMonth(yr, mo, 2);
+        const bseM = getLastWeekdayOfMonth(yr, mo, 4);
+        if (nseM >= today) {
+          addOpt(nseM, 'NSE/CDS/Crypto Monthly');
+          addFut(nseM, m === 0 ? 'NSE/CDS/Crypto Near' : 'NSE Monthly');
+        }
+        if (bseM >= today) {
+          addOpt(bseM, 'BSE Monthly');
+          addFut(bseM, m === 0 ? 'BSE Near' : 'BSE Monthly');
+        }
+      }
+
+      OPTION_EXPIRY_LIST.length = 0;
+      Array.from(optMap.values()).sort((a, b) => a.date - b.date).slice(0, 18).forEach(x => OPTION_EXPIRY_LIST.push({ val: x.val, label: x.label }));
+
+      FUTURES_EXPIRY_LIST.length = 0;
+      Array.from(futMap.values()).sort((a, b) => a.date - b.date).slice(0, 12).forEach(x => FUTURES_EXPIRY_LIST.push({ val: x.val, label: x.label }));
+
+      FUTURES_EXPIRIES.length = 0;
+      FUTURES_EXPIRY_LIST.slice(0, 4).forEach(x => FUTURES_EXPIRIES.push(x.val));
+    }
+
+    buildLiveExpiryData();
 
     const INDEX_NAMES = {
       NIFTY: 'Nifty 50 Index (NSE)',
@@ -2898,12 +3041,12 @@
     });
 
     const INDEX_LOTS = {
-      NIFTY: { lot: 65, ex: 'NFO', expiry: '08DEC26', futExpiry: '29DEC26', step: 50 },
+      NIFTY: { lot: 65, ex: 'NFO', expiry: '22DEC26', futExpiry: '29DEC26', step: 50 },
       BANKNIFTY: { lot: 30, ex: 'NFO', expiry: '29DEC26', futExpiry: '29DEC26', step: 100 },
       FINNIFTY: { lot: 60, ex: 'NFO', expiry: '29DEC26', futExpiry: '29DEC26', step: 50 },
       MIDCPNIFTY: { lot: 120, ex: 'NFO', expiry: '29DEC26', futExpiry: '29DEC26', step: 25 },
       NIFTYNXT50: { lot: 25, ex: 'NFO', expiry: '29DEC26', futExpiry: '29DEC26', step: 100 },
-      SENSEX: { lot: 20, ex: 'BFO', expiry: '10DEC26', futExpiry: '31DEC26', step: 100 },
+      SENSEX: { lot: 20, ex: 'BFO', expiry: '17DEC26', futExpiry: '31DEC26', step: 100 },
       BANKEX: { lot: 30, ex: 'BFO', expiry: '31DEC26', futExpiry: '31DEC26', step: 100 },
       GOLD: { lot: 100, ex: 'MCX', expiry: '05FEB27', futExpiry: '05FEB27', step: 500 },
       GOLDM: { lot: 10, ex: 'MCX', expiry: '05FEB27', futExpiry: '05FEB27', step: 500 },
@@ -2922,6 +3065,41 @@
       BTC: { lot: 1, ex: 'CRYPTO', expiry: '29DEC26', futExpiry: '29DEC26', step: 1000 },
       ETH: { lot: 1, ex: 'CRYPTO', expiry: '29DEC26', futExpiry: '29DEC26', step: 500 }
     };
+
+    function syncLiveExpiries(forceDom = true) {
+      buildLiveExpiryData();
+      const firstNseOpt = OPTION_EXPIRY_LIST.find(x => parseExpiryCode(x.val)?.getDay() === 2)?.val || OPTION_EXPIRY_LIST[0]?.val;
+      const firstBseOpt = OPTION_EXPIRY_LIST.find(x => parseExpiryCode(x.val)?.getDay() === 4)?.val || OPTION_EXPIRY_LIST[0]?.val;
+      const firstNseFut = FUTURES_EXPIRY_LIST.find(x => parseExpiryCode(x.val)?.getDay() === 2)?.val || FUTURES_EXPIRY_LIST[0]?.val;
+      const firstBseFut = FUTURES_EXPIRY_LIST.find(x => parseExpiryCode(x.val)?.getDay() === 4)?.val || FUTURES_EXPIRY_LIST[0]?.val;
+
+      Object.entries(INDEX_LOTS).forEach(([sym, spec]) => {
+        if (!isExpiryActive(spec.expiry)) {
+          spec.expiry = (spec.ex === 'BFO') ? (firstBseOpt || firstNseOpt) : (sym === 'NIFTY' ? (firstNseOpt || firstNseFut) : (firstNseFut || firstNseOpt));
+        }
+        if (!isExpiryActive(spec.futExpiry)) {
+          spec.futExpiry = (spec.ex === 'BFO') ? (firstBseFut || firstNseFut) : firstNseFut;
+        }
+      });
+
+      if (!forceDom || typeof document === 'undefined') return;
+
+      const fillSel = (id, list, preferred) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = el.value;
+        el.innerHTML = list.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+        const pick = list.some(o => o.val === cur) ? cur : (list.some(o => o.val === preferred) ? preferred : list[0]?.val);
+        if (pick) el.value = pick;
+      };
+
+      fillSel('discOcExpiry', OPTION_EXPIRY_LIST, firstNseOpt);
+      fillSel('discFutExpiry', FUTURES_EXPIRY_LIST, firstNseFut);
+      fillSel('stratExpiry', OPTION_EXPIRY_LIST.slice(0, 10), firstNseOpt);
+      if (selectedOptionExpiry && !isExpiryActive(selectedOptionExpiry)) selectedOptionExpiry = firstNseOpt;
+      if (selectedFuturesExpiry && !isExpiryActive(selectedFuturesExpiry)) selectedFuturesExpiry = firstNseFut;
+      if (typeof syncTicketExpiryOptions === 'function') syncTicketExpiryOptions(state.mode);
+    }
 
     function getStockStrikeStep(spot) {
       if (spot < 100) return 2.5;
@@ -3649,7 +3827,7 @@
       const info = getOptionMeta(idx);
       const list = mode === 'futures' ? FUTURES_EXPIRY_LIST : OPTION_EXPIRY_LIST;
       sel.innerHTML = list.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
-      const fallback = mode === 'futures' ? (info.futExpiry || '29DEC26') : (info.expiry || '08DEC26');
+      const fallback = mode === 'futures' ? (info.futExpiry || '29DEC26') : (info.expiry || '22DEC26');
       const target = (preferred && list.some(o => o.val === preferred)) ? preferred : fallback;
       sel.value = target;
       if (mode === 'futures') selectedFuturesExpiry = target;
@@ -3683,7 +3861,7 @@
       const st = parseFloat(strike) || spot;
       const dist = (st - spot) / spot;
       const expCode = expiry || selectedOptionExpiry || (INDEX_LOTS[clean]?.expiry) || '29DEC26';
-      const days = EXPIRY_DAYS_MAP[expCode] || 7;
+      const days = Math.max(1, daysUntilExpiry(expCode));
       const timeScale = Math.sqrt(days / 5);
       const baseTimeVal = spot * (INDEX_LOTS[clean] ? 0.0045 : 0.015) * timeScale;
       const intrinsic = optType === 'PE' ? Math.max(0, st - spot) : Math.max(0, spot - st);
@@ -3695,7 +3873,7 @@
       const clean = cleanSym(idx);
       const spot = (LTP_MAP[clean]?.ltp) || 25935.35;
       const expCode = expiry || selectedFuturesExpiry || (INDEX_LOTS[clean]?.futExpiry) || '29DEC26';
-      const days = EXPIRY_DAYS_MAP[expCode] || 22;
+      const days = Math.max(1, daysUntilExpiry(expCode));
       const carry = spot * 0.072 * (days / 365);
       return Math.max(0.05, Number((Math.round((spot + carry) * 20) / 20).toFixed(2)));
     }
@@ -3881,6 +4059,7 @@
 
     async function fetchLiveIndicesBatch() {
       if (!liveAutoEnabled) return;
+      if (fmtExpiryCode(getTodayIstDate()) !== lastExpirySyncDate) syncLiveExpiries(true);
       const pairs = [
         ['^NSEI', 'NIFTY'],
         ['^BSESN', 'SENSEX'],
@@ -5938,7 +6117,7 @@
       delete document.getElementById('stratLegStrike').dataset.touched;
       const idx = document.getElementById('stratIndex').value;
       const info = getOptionMeta(idx);
-      if (info.expiry) document.getElementById('stratExpiry').value = info.expiry === '08DEC26' ? '22DEC26' : info.expiry;
+      if (info.expiry) document.getElementById('stratExpiry').value = info.expiry;
       if (stratAutoFollowLive) {
         applyStrategyPreset(evaluateLiveBestStrategy().bestKey);
       } else {
@@ -7016,6 +7195,7 @@
     }, 1000);
 
     // Periodic live index fetch attempt (also fetches last closing price when market is closed)
+    syncLiveExpiries(true);
     fetchLiveIndicesBatch();
     setInterval(fetchLiveIndicesBatch, 30000);
 
@@ -7717,6 +7897,7 @@
       const btn = document.getElementById('headerManualRefreshBtn');
       const svg = btn?.querySelector('svg');
       if (svg) svg.classList.add('animate-spin');
+      syncLiveExpiries(true);
       await fetchLiveIndicesBatch();
       if (typeof refreshOcBar1m === 'function' && activeOcSub === 'oibar') {
         ocBarPulseSeed += 1;
