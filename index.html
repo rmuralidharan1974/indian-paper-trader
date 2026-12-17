@@ -2023,11 +2023,11 @@
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-            <input id="cloudSyncUrlInput" type="url" autocomplete="off" placeholder="Firebase RTDB URL (https://...-rtdb.firebaseio.com)" class="md:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
-            <input id="cloudSyncTokenInput" type="password" autocomplete="off" placeholder="Auth Secret (optional)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            <input id="cloudSyncUrlInput" type="url" autocomplete="off" placeholder="Firestore REST URL or Firebase RTDB URL" class="md:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            <input id="cloudSyncTokenInput" type="password" autocomplete="off" placeholder="Web API Key / Auth Secret (optional)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <p class="text-[11px] text-slate-400 leading-relaxed">
-            Paste your free Firebase Realtime Database URL to share users, login history, cash &amp; trades across all devices (or paste it into <code class="text-slate-200">DEFAULT_CLOUD_SYNC_URL</code> in <code class="text-slate-200">index.html</code> so every device connects automatically).
+            Pre-configured for <strong>Cloud Firestore</strong> project <code class="text-slate-200">india-paper-trader</code> (<code class="text-slate-200">ipt_shared_state/main</code>) to share users, login history, cash &amp; trades across all devices. Also accepts Firebase Realtime Database URLs.
           </p>
         </div>
 
@@ -3680,29 +3680,53 @@
       return defaultState();
     }
 
-    // Centralized Cloud Sync (Firebase Realtime Database REST API)
-    // To auto-connect all PC & Mobile browsers without manual setup, paste your Firebase RTDB URL below:
-    const DEFAULT_CLOUD_SYNC_URL = 'https://india-paper-trader-default-rtdb.asia-southeast1.firebasedatabase.app';
+    // Centralized Cloud Sync (Cloud Firestore REST API & Firebase Realtime Database)
+    // Default targets Cloud Firestore database (default) for project "india-paper-trader":
+    const DEFAULT_CLOUD_SYNC_URL = 'https://firestore.googleapis.com/v1/projects/india-paper-trader/databases/(default)/documents/ipt_shared_state/main';
     const CLOUD_URL_KEY = 'ipt_cloud_sync_url';
     const CLOUD_TOKEN_KEY = 'ipt_cloud_sync_token';
     let _cloudPushTimer = null;
     let _cloudLastRemoteTs = 0;
+
+    function normalizeCloudSyncUrl(raw) {
+      let url = String(raw || '').trim().replace(/\/+$/, '');
+      // Allow pasting a Firebase Console Firestore URL directly
+      const consoleMatch = url.match(/console\.firebase\.google\.com\/(?:u\/\d+\/)?project\/([^/?#]+)\/firestore(?:\/databases\/([^/?#]+))?/i);
+      if (consoleMatch) {
+        const proj = consoleMatch[1];
+        const db = (consoleMatch[2] && consoleMatch[2] !== '-default-') ? consoleMatch[2] : '(default)';
+        url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/${encodeURIComponent(db)}/documents/ipt_shared_state/main`;
+      }
+      return url;
+    }
+
+    function isFirestoreUrl(url) {
+      return /^https?:\/\/firestore\.googleapis\.com\//i.test(String(url || ''));
+    }
 
     function getCloudSyncConfig() {
       let url = DEFAULT_CLOUD_SYNC_URL;
       let token = '';
       try {
         const storedUrl = localStorage.getItem(CLOUD_URL_KEY);
-        if (storedUrl !== null && storedUrl !== '') url = storedUrl;
+        if (storedUrl === 'DISABLED') {
+          url = '';
+        } else if (storedUrl !== null && storedUrl !== '') {
+          url = storedUrl;
+        }
         token = localStorage.getItem(CLOUD_TOKEN_KEY) || '';
       } catch (e) {}
-      url = String(url || '').trim().replace(/\/+$/, '');
+      url = normalizeCloudSyncUrl(url);
       return { url, token: String(token || '').trim() };
     }
 
     function cloudEndpoint() {
       const { url, token } = getCloudSyncConfig();
       if (!url || !/^https?:\/\//i.test(url)) return '';
+      if (isFirestoreUrl(url)) {
+        const base = url;
+        return token ? `${base}${base.includes('?') ? '&' : '?'}key=${encodeURIComponent(token)}` : base;
+      }
       const base = url.endsWith('.json') ? url : `${url}/ipt_shared_state.json`;
       return token ? `${base}${base.includes('?') ? '&' : '?'}auth=${encodeURIComponent(token)}` : base;
     }
@@ -3765,14 +3789,41 @@
       return changed;
     }
 
+    function decodeCloudPayload(raw, firestoreMode) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (!firestoreMode) return raw;
+      const fields = raw.fields;
+      if (!fields || typeof fields !== 'object') return null;
+      if (fields.payloadJson && typeof fields.payloadJson.stringValue === 'string') {
+        try { return JSON.parse(fields.payloadJson.stringValue); } catch (e) { return null; }
+      }
+      return null;
+    }
+
     async function cloudPullState(showFeedback = false) {
+      const { url } = getCloudSyncConfig();
       const ep = cloudEndpoint();
       if (!ep) { setCloudStatusBadge('Local Only', 'neutral'); return false; }
+      const fsMode = isFirestoreUrl(url);
       setCloudStatusBadge('Syncing...', 'busy');
       try {
         const res = await fetch(ep, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        if (fsMode && res.status === 404) {
+          // Document not created yet — treat as connected but empty
+          setCloudStatusBadge(`Connected · Empty`, 'ok');
+          if (showFeedback && typeof showToast === 'function') showToast('Connected to Firestore (no synced data yet)');
+          return true;
+        }
+        if (!res.ok) {
+          const msg = res.status === 403 ? 'Rules Blocked (403)' : `Error (${res.status})`;
+          setCloudStatusBadge(msg, 'err');
+          if (showFeedback && typeof showToast === 'function') {
+            showToast(res.status === 403 ? 'Firestore permission denied (403) — update Security Rules' : `Cloud sync failed (HTTP ${res.status})`);
+          }
+          return false;
+        }
+        const raw = await res.json();
+        const data = decodeCloudPayload(raw, fsMode);
         const changed = mergeRemoteUsers(data);
         if (changed) {
           try {
@@ -3793,20 +3844,38 @@
     }
 
     async function cloudPushState(showFeedback = false) {
+      const { url } = getCloudSyncConfig();
       const ep = cloudEndpoint();
       if (!ep) return false;
+      const fsMode = isFirestoreUrl(url);
       try {
         const payload = {
           updatedAt: Date.now(),
           users: state.users || [],
           userStates: state.userStates || {}
         };
+        const method = fsMode ? 'PATCH' : 'PUT';
+        const body = fsMode
+          ? JSON.stringify({
+              fields: {
+                updatedAt: { integerValue: String(payload.updatedAt) },
+                payloadJson: { stringValue: JSON.stringify(payload) }
+              }
+            })
+          : JSON.stringify(payload);
         const res = await fetch(ep, {
-          method: 'PUT',
+          method,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          const msg = res.status === 403 ? 'Rules Blocked (403)' : `Error (${res.status})`;
+          setCloudStatusBadge(msg, 'err');
+          if (showFeedback && typeof showToast === 'function') {
+            showToast(res.status === 403 ? 'Firestore permission denied (403) — update Security Rules' : `Cloud push failed (HTTP ${res.status})`);
+          }
+          return false;
+        }
         _cloudLastRemoteTs = payload.updatedAt;
         setCloudStatusBadge(`Synced · ${typeof currentIstTimeStr === 'function' ? currentIstTimeStr() : 'Live'}`, 'ok');
         if (showFeedback && typeof showToast === 'function') showToast('Saved to cloud for all devices');
@@ -7369,12 +7438,13 @@
       if (urlInp) urlInp.value = cfg.url;
       if (tokInp) tokInp.value = cfg.token;
       document.getElementById('cloudSyncSaveBtn')?.addEventListener('click', async () => {
-        const u = (urlInp?.value || '').trim().replace(/\/+$/, '');
+        const u = normalizeCloudSyncUrl(urlInp?.value || '');
         const t = (tokInp?.value || '').trim();
         if (!/^https?:\/\//i.test(u)) {
-          showToast('Enter a valid https:// Firebase RTDB URL');
+          showToast('Enter a valid https:// Firestore or Firebase RTDB URL');
           return;
         }
+        if (urlInp) urlInp.value = u;
         try {
           localStorage.setItem(CLOUD_URL_KEY, u);
           localStorage.setItem(CLOUD_TOKEN_KEY, t);
@@ -7387,12 +7457,12 @@
       });
       document.getElementById('cloudSyncClearBtn')?.addEventListener('click', () => {
         try {
-          localStorage.removeItem(CLOUD_URL_KEY);
+          localStorage.setItem(CLOUD_URL_KEY, 'DISABLED');
           localStorage.removeItem(CLOUD_TOKEN_KEY);
         } catch (e) {}
-        if (urlInp) urlInp.value = DEFAULT_CLOUD_SYNC_URL;
+        if (urlInp) urlInp.value = '';
         if (tokInp) tokInp.value = '';
-        setCloudStatusBadge(DEFAULT_CLOUD_SYNC_URL ? 'Connected (Default)' : 'Local Only', DEFAULT_CLOUD_SYNC_URL ? 'ok' : 'neutral');
+        setCloudStatusBadge('Local Only', 'neutral');
         showToast('Cloud sync disconnected on this device');
       });
       if (cloudEndpoint()) {
