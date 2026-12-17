@@ -3785,6 +3785,100 @@
       }
     }
 
+    async function fetchLiveCryptoQuotes() {
+      if (!liveAutoEnabled) return false;
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=inr&include_24hr_change=true', { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return false;
+        const d = await res.json();
+        let ok = false;
+        if (d?.bitcoin?.inr > 0) {
+          const ltp = Number((d.bitcoin.inr * 0.01).toFixed(2)); // 0.01 BTC Mini
+          const chg = Number((d.bitcoin.inr_24h_change || 0).toFixed(2));
+          const prev = chg !== -100 ? Number((ltp / (1 + chg / 100)).toFixed(2)) : ltp;
+          LTP_MAP.BTC = { ltp, chg, prev };
+          ok = true;
+        }
+        if (d?.ethereum?.inr > 0) {
+          const ltp = Number((d.ethereum.inr * 0.1).toFixed(2)); // 0.1 ETH Mini
+          const chg = Number((d.ethereum.inr_24h_change || 0).toFixed(2));
+          const prev = chg !== -100 ? Number((ltp / (1 + chg / 100)).toFixed(2)) : ltp;
+          LTP_MAP.ETH = { ltp, chg, prev };
+          ok = true;
+        }
+        if (ok) lastLiveSource = 'CoinGecko Live + Official Feeds';
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fetchLiveFxQuotes() {
+      if (!liveAutoEnabled) return false;
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return false;
+        const d = await res.json();
+        const rates = d?.rates;
+        if (!rates?.INR) return false;
+        const usdinr = Number(rates.INR);
+        const setFx = (key, val) => {
+          if (!(val > 0)) return;
+          const prev = LTP_MAP[key]?.prev || val;
+          const chg = prev > 0 ? Number((((val - prev) / prev) * 100).toFixed(2)) : 0;
+          LTP_MAP[key] = { ltp: Number(val.toFixed(2)), prev, chg };
+        };
+        setFx('USDINR', usdinr);
+        if (rates.EUR) setFx('EURINR', usdinr / Number(rates.EUR));
+        if (rates.GBP) setFx('GBPINR', usdinr / Number(rates.GBP));
+        if (rates.JPY) setFx('JPYINR', (usdinr / Number(rates.JPY)) * 100); // per 100 JPY
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fetchLiveCommoditiesBatch() {
+      if (!liveAutoEnabled) return false;
+      const usdinr = LTP_MAP.USDINR?.ltp || 92.09;
+      const specs = [
+        { y: 'GC=F', keys: ['GOLD', 'GOLDM'], conv: p => (p / 31.1035) * 10 * usdinr },       // ₹ per 10g
+        { y: 'SI=F', keys: ['SILVER', 'SILVERM'], conv: p => (p / 31.1035) * 1000 * usdinr }, // ₹ per 1kg
+        { y: 'CL=F', keys: ['CRUDEOIL', 'CRUDEOILM'], conv: p => p * usdinr },                // ₹ per bbl
+        { y: 'NG=F', keys: ['NATURALGAS', 'NATGASMINI'], conv: p => p * usdinr },             // ₹ per MMBtu
+        { y: 'HG=F', keys: ['COPPER', 'COPPERM'], conv: p => (p / 0.453592) * usdinr }        // ₹ per kg
+      ];
+      let anyOk = false;
+      await Promise.allSettled(specs.map(async s => {
+        try {
+          const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s.y)}?interval=1d&range=2d`;
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 3000);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!res.ok) return;
+          const data = await res.json();
+          const meta = data?.chart?.result?.[0]?.meta;
+          if (meta?.regularMarketPrice > 0) {
+            const rawLtp = Number(meta.regularMarketPrice);
+            const rawPrev = Number(meta.chartPreviousClose || meta.previousClose || rawLtp);
+            const ltp = Number(s.conv(rawLtp).toFixed(2));
+            const prev = Number(s.conv(rawPrev).toFixed(2));
+            const chg = prev > 0 ? Number((((ltp - prev) / prev) * 100).toFixed(2)) : 0;
+            s.keys.forEach(k => { LTP_MAP[k] = { ltp, prev, chg }; });
+            anyOk = true;
+          }
+        } catch (e) {}
+      }));
+      return anyOk;
+    }
+
     async function fetchLiveIndicesBatch() {
       if (!liveAutoEnabled) return;
       const pairs = [
@@ -3796,13 +3890,18 @@
         ['^INDIAVIX', 'INDIAVIX']
       ];
       let anyOk = false;
-      for (const [ySym, key] of pairs) {
-        const ok = await fetchYahooQuote(ySym, key);
-        if (ok) anyOk = true;
-      }
+      const [fxOk, cryptoOk] = await Promise.all([
+        fetchLiveFxQuotes(),
+        fetchLiveCryptoQuotes()
+      ]);
+      if (fxOk || cryptoOk) anyOk = true;
+      const idxResults = await Promise.allSettled(pairs.map(([ySym, key]) => fetchYahooQuote(ySym, key)));
+      if (idxResults.some(r => r.status === 'fulfilled' && r.value)) anyOk = true;
+      const cmdOk = await fetchLiveCommoditiesBatch();
+      if (cmdOk) anyOk = true;
       if (anyOk) {
         renderTickerBar();
-      renderAdminUsers();
+        renderAdminUsers();
         updateSymbolLtpBadges();
         renderDiscover();
         renderMoversAndDeals();
@@ -6901,6 +7000,10 @@
         MarketDataService.markTick();
         evaluateAutoTriggers();
         if (!document.getElementById('tab-discover').classList.contains('hidden')) renderDiscover();
+        if (!document.getElementById('tab-optionchain').classList.contains('hidden') && typeof renderDiscover === 'function') {
+          const ocFocused = activeEl && (activeEl.id === 'discOcStock' || activeEl.id === 'discFutStock' || activeEl.id === 'discOcExpiry' || activeEl.id === 'discFutExpiry');
+          if (!ocFocused) renderDiscover();
+        }
         if (!document.getElementById('tab-strategy').classList.contains('hidden')) renderStrategyCards();
         if (!document.getElementById('tab-positions').classList.contains('hidden')) {
           if (!activeEl || (!activeEl.classList.contains('pos-ltp') && !activeEl.classList.contains('pos-sl') && !activeEl.classList.contains('pos-target'))) renderPositions();
